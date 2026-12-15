@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { appName } from '../data/brand';
+import { htmlLang, langNames, langs, type Lang } from '../data/i18n';
+import {
+  alternates,
+  appStoreLink,
+  directoryPath,
+  isRestricted,
+  landingPath,
+  specPath,
+  viewSpec,
+  type Spec,
+} from '../data/specs';
+
+interface Props {
+  spec: Spec;
+  lang: Lang;
+}
+
+const { spec, lang } = Astro.props;
+const view = viewSpec(spec, lang);
+const { t } = view;
+const site = Astro.site ?? new URL('https://passportphotofit.lixul.com');
+const url = new URL(specPath(spec, lang), site).href;
+const storeLink = appStoreLink(lang, spec);
+const restricted = isRestricted(spec);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: view.h1,
+    description: view.description,
+    url,
+    inLanguage: htmlLang[lang],
+    dateModified: spec.source?.checked,
+    isPartOf: { '@type': 'WebSite', name: appName, url: new URL('/', site).href },
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.home, item: new URL(landingPath(lang), site).href },
+        { '@type': 'ListItem', position: 2, name: t.photoSizes, item: new URL(directoryPath(lang), site).href },
+        { '@type': 'ListItem', position: 3, name: view.name, item: url },
+      ],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: htmlLang[lang],
+    mainEntity: view.faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: appName,
+    applicationCategory: 'PhotographyApplication',
+    operatingSystem: 'iOS',
+    downloadUrl: storeLink,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout
+  title={view.title}
+  description={view.description}
+  lang={lang}
+  alternates={alternates((code) => specPath(spec, code), site)}
+  jsonLd={jsonLd}
+>
+  <Header slot="header" lang={lang} />
+  <Footer slot="footer" />
+
+  <article class="container spec">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={landingPath(lang)}>{t.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={directoryPath(lang)}>{t.photoSizes}</a>
+    </nav>
+
+    <h1>{view.h1}</h1>
+    <p class="lead">{view.intro}</p>
+
+    <section aria-labelledby="requirements">
+      <h2 id="requirements">{t.requirements}</h2>
+      <table class="spec-table">
+        <tbody>
+          {view.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    {view.tips.length > 0 && (
+      <section aria-labelledby="tips">
+        <h2 id="tips">{t.tips}</h2>
+        <ul class="list">
+          {view.tips.map((tip) => <li>{tip}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {spec.source && (
+      <p class="source">
+        {t.source}: <a href={spec.source.url} rel="noopener nofollow">{spec.source.authority}</a>.
+        {t.checked.replace('{date}', view.sourceDate)}
+      </p>
+    )}
+
+{restricted ? (
+      <p class="disclaimer">{t.a3Restricted}</p>
+    ) : (
+        <section class="howto" aria-labelledby="howto">
+      <h2 id="howto">{t.howTo}</h2>
+      <ol class="list">
+        {view.steps.map((step) => <li>{step}</li>)}
+      </ol>
+      <a class="store" href={storeLink}>{t.download}</a>
+      <p class="free">{t.freeLine}</p>
+    </section>
+    )}
+
+    <section aria-labelledby="questions">
+      <h2 id="questions">{t.questions}</h2>
+      {view.faqs.map((item) => (
+        <div class="faq">
+          <h3>{item.question}</h3>
+          <p>{item.answer}</p>
+        </div>
+      ))}
+    </section>
+
+    <p class="disclaimer">{t.disclaimer}</p>
+
+    {view.related.length > 0 && (
+      <section aria-labelledby="related">
+        <h2 id="related">{t.related}</h2>
+        <ul class="cards">
+          {view.related.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="card-name">{item.name}</span>
+                <span class="card-size">{item.size}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <nav class="languages" aria-label={t.language}>
+      <span>{t.language}:</span>
+      {langs.map((code) =>
+        code === lang ? (
+          <strong>{langNames[code]}</strong>
+        ) : (
+          <a href={specPath(spec, code)} lang={htmlLang[code]} hreflang={htmlLang[code]}>{langNames[code]}</a>
+        ),
+      )}
+    </nav>
+  </article>
+</BaseLayout>

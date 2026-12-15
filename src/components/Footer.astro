@@ -1,5 +1,7 @@
 ---
 import { appNameShort } from '../data/brand';
+import { htmlLang, langNames, langs } from '../data/i18n';
+import { landingPath } from '../data/specs';
 
 const year = new Date().getFullYear();
 ---
@@ -27,6 +29,14 @@ const year = new Date().getFullYear();
         <li><a href="/#features">Features</a></li>
         <li><a href="/#how-it-works">How it works</a></li>
         <li><a href="/#download">Download</a></li>
+        <li><a href="/photo/">Photo sizes</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Languages">
+      <p class="footer-heading">Languages</p>
+      <ul>
+        {langs.map((code) => <li><a href={landingPath(code)} lang={htmlLang[code]} hreflang={htmlLang[code]}>{langNames[code]}</a></li>)}
       </ul>
     </nav>
 
@@ -60,7 +70,7 @@ const year = new Date().getFullYear();
 
   @media (min-width: 640px) {
     .footer-grid {
-      grid-template-columns: 1.5fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
       gap: 3rem;
     }
   }

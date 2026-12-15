@@ -1,0 +1,12 @@
+---
+import SpecDirectory from '../../components/SpecDirectory.astro';
+import { langs, type Lang } from '../../data/i18n';
+
+export function getStaticPaths() {
+  return langs.filter((lang) => lang !== 'en').map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+---
+
+<SpecDirectory lang={lang} mode="landing" />

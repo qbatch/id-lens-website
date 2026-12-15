@@ -1,0 +1,16 @@
+---
+import SpecPage from '../../../components/SpecPage.astro';
+import { langs, type Lang } from '../../../data/i18n';
+import { slugOf, specs, type Spec } from '../../../data/specs';
+
+export function getStaticPaths() {
+  return langs
+    .filter((lang) => lang !== 'en')
+    .flatMap((lang) => specs.map((spec) => ({ params: { lang, slug: slugOf(spec) }, props: { spec } })));
+}
+
+const { spec } = Astro.props as { spec: Spec };
+const lang = Astro.params.lang as Lang;
+---
+
+<SpecPage spec={spec} lang={lang} />
