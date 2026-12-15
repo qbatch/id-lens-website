@@ -33,7 +33,7 @@ const site = Astro.site ?? new URL('https://passportphotofit.lixul.com');
 const canonicalURL = new URL(Astro.url.pathname, site);
 const ogImageURL = new URL(ogImage, site);
 const fullTitle = titleIsFull ? title : title === appName ? title : `${title} · ${appNameShort}`;
-const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1';
 ---
 
 <!doctype html>

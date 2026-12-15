@@ -1,15 +1,23 @@
 ---
 import { appNameShort } from '../data/brand';
-import { htmlLang, langNames, langs } from '../data/i18n';
-import { landingPath } from '../data/specs';
+import { htmlLang, langNames, langs, strings, type Lang } from '../data/i18n';
+import { appStoreLink, directoryPath, landingPath } from '../data/specs';
 
+interface Props {
+  /** Language of the page. The legal pages exist in English only, so those links keep their names. */
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = strings[lang];
+const english = lang === 'en';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="/">
+      <a class="brand" href={landingPath(lang)}>
         <span class="brand-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="32" height="32" rx="8" fill="currentColor"></rect>
@@ -20,21 +28,30 @@ const year = new Date().getFullYear();
         </span>
         {appNameShort}
       </a>
-      <p class="tagline">ID and visa photos on your phone—private, free, and on-device.</p>
+      <p class="tagline">{english ? 'ID and visa photos on your phone—private, free, and on-device.' : t.freeLine}</p>
     </div>
 
     <nav class="footer-col" aria-label="Product">
       <p class="footer-heading">Product</p>
       <ul>
-        <li><a href="/#features">Features</a></li>
-        <li><a href="/#how-it-works">How it works</a></li>
-        <li><a href="/#download">Download</a></li>
-        <li><a href="/photo/">Photo sizes</a></li>
+        {english ? (
+          <>
+            <li><a href="/#features">Features</a></li>
+            <li><a href="/#how-it-works">How it works</a></li>
+            <li><a href="/#download">Download</a></li>
+            <li><a href="/photo/">Photo sizes</a></li>
+          </>
+        ) : (
+          <>
+            <li><a href={directoryPath(lang)}>{t.photoSizes}</a></li>
+            <li><a href={appStoreLink(lang)}>{t.download}</a></li>
+          </>
+        )}
       </ul>
     </nav>
 
     <nav class="footer-col" aria-label="Languages">
-      <p class="footer-heading">Languages</p>
+      <p class="footer-heading">{t.language}</p>
       <ul>
         {langs.map((code) => <li><a href={landingPath(code)} lang={htmlLang[code]} hreflang={htmlLang[code]}>{langNames[code]}</a></li>)}
       </ul>
@@ -43,9 +60,9 @@ const year = new Date().getFullYear();
     <nav class="footer-col" aria-label="Legal and help">
       <p class="footer-heading">Legal &amp; help</p>
       <ul>
-        <li><a href="/privacy">Privacy policy</a></li>
-        <li><a href="/terms">Terms of use</a></li>
-        <li><a href="/support">Support</a></li>
+        <li><a href="/privacy/">Privacy policy</a></li>
+        <li><a href="/terms/">Terms of use</a></li>
+        <li><a href="/support/">Support</a></li>
       </ul>
     </nav>
   </div>

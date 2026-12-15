@@ -40,7 +40,7 @@ Update copy in `src/data/site.ts` and page components as the app ships.
 - Canonical URLs, Open Graph, and Twitter cards via `src/layouts/BaseLayout.astro`
 - JSON-LD on all pages (`src/data/seo.ts`): `WebSite` + `SoftwareApplication` on home, `WebPage` + breadcrumbs on legal pages, `FAQPage` on support
 - Auto-generated sitemap (`src/pages/sitemap.xml.ts`) and dynamic `robots.txt`
-- Social preview image at `public/og.svg` — replace with a 1200×630 PNG/JPG for best results on all networks
+- Social preview image: `public/og.png` (1200×630), made from `public/og.svg`
 - Set production URL in `astro.config.mjs` (`site`) and `src/data/seo.ts` (`siteUrl`) together
 
 ## Photo size pages

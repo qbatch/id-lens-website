@@ -45,9 +45,9 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={lead} lang={lang} alternates={alternates(pathFor, site)} jsonLd={jsonLd}>
+<BaseLayout title={title} titleIsFull={mode === 'directory'} description={lead} lang={lang} alternates={alternates(pathFor, site)} jsonLd={jsonLd}>
   <Header slot="header" lang={lang} />
-  <Footer slot="footer" />
+  <Footer slot="footer" lang={lang} />
 
   <div class="container spec directory">
     <h1>{title}</h1>

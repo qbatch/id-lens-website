@@ -71,13 +71,14 @@ const jsonLd = [
 
 <BaseLayout
   title={view.title}
+  titleIsFull
   description={view.description}
   lang={lang}
   alternates={alternates((code) => specPath(spec, code), site)}
   jsonLd={jsonLd}
 >
   <Header slot="header" lang={lang} />
-  <Footer slot="footer" />
+  <Footer slot="footer" lang={lang} />
 
   <article class="container spec">
     <nav class="crumbs" aria-label="Breadcrumb">

@@ -156,7 +156,7 @@ function kilobytes(kb: number, lang: Lang) {
 function countryNames(spec: Spec, lang: Lang) {
   if (spec.countries.length === 0 || spec.countries.length > 6) return '';
   const names = new Intl.DisplayNames([lang === 'zh' ? 'zh-Hans' : lang], { type: 'region' });
-  return spec.countries.map((code) => names.of(code) ?? code).join(', ');
+  return spec.countries.map((code) => names.of(code) ?? code).join(strings[lang].comma);
 }
 
 export interface SpecView {
@@ -164,7 +164,7 @@ export interface SpecView {
   lang: Lang;
   t: Strings;
   name: string;
-  /** "35 × 45 mm (413 × 531 px)", or the pixel size alone for a digital-only photo. */
+  /** "35 × 45 mm, 413 × 531 px", or the pixel size alone for a digital-only photo. */
   size: string;
   background: string;
   title: string;
@@ -179,17 +179,38 @@ export interface SpecView {
   related: { name: string; href: string; size: string }[];
 }
 
+/** "50.8 × 50.8 mm (2 × 2 in), 600 × 600 px", or the pixel size alone for a digital-only photo. */
 function sizeText(spec: Spec, lang: Lang) {
   const px = `${spec.pixels[0]} × ${spec.pixels[1]} px`;
   if (!spec.printMm) return px;
   const mm = `${number(spec.printMm[0], lang)} × ${number(spec.printMm[1], lang)} mm`;
-  return `${mm} (${px})`;
+  const inch = inches(spec.printMm, lang);
+  return `${mm}${inch ? ` (${inch})` : ''}${strings[lang].comma}${px}`;
+}
+
+/** The size for a page title: the print size alone, so titles stay short. */
+function shortSize(spec: Spec, lang: Lang) {
+  if (!spec.printMm) return `${spec.pixels[0]} × ${spec.pixels[1]} px`;
+  const mm = `${number(spec.printMm[0], lang)} × ${number(spec.printMm[1], lang)} mm`;
+  const inch = inches(spec.printMm, lang);
+  return inch ? `${inch} (${mm})` : mm;
+}
+
+/**
+ * A document's name in a language. Two documents can share a name there (the Korean and Chinese
+ * resident ID cards in Korean, for example), so those get their country added.
+ */
+export function nameOf(spec: Spec, lang: Lang) {
+  const name = spec.name[lang] ?? spec.name.en;
+  const shared = specs.some((other) => other.id !== spec.id && (other.name[lang] ?? other.name.en) === name);
+  const countries = shared ? countryNames(spec, lang) : '';
+  return countries ? `${name} (${countries})` : name;
 }
 
 function backgroundText(spec: Spec, lang: Lang, t: Strings) {
   const names = spec.backgrounds.map((code) => appText(lang, `bg_${code}`));
   if (names.length < 2) return names.join('');
-  return `${names.slice(0, -1).join(', ')}${t.or}${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(t.comma)}${t.or}${names[names.length - 1]}`;
 }
 
 function related(spec: Spec, lang: Lang) {
@@ -200,7 +221,7 @@ function related(spec: Spec, lang: Lang) {
     (other) => other.id !== spec.id && other.category === spec.category && !sameCountry.includes(other),
   );
   return [...sameCountry, ...sameCategory].slice(0, 6).map((other) => ({
-    name: other.name[lang] ?? other.name.en,
+    name: nameOf(other, lang),
     href: specPath(other, lang),
     size: sizeText(other, lang),
   }));
@@ -208,10 +229,12 @@ function related(spec: Spec, lang: Lang) {
 
 export function viewSpec(spec: Spec, lang: Lang): SpecView {
   const t = strings[lang];
-  const name = spec.name[lang] ?? spec.name.en;
+  const name = nameOf(spec, lang);
   const size = sizeText(spec, lang);
   const background = backgroundText(spec, lang, t);
-  const values = { name, size, bg: background };
+  // English templates add the word "photo", so a name that already ends in it loses it there.
+  const phraseName = lang === 'en' ? name.replace(/\s+photo$/i, '') : name;
+  const values = { name: phraseName, size, bg: background };
   const height = spec.printMm?.[1];
 
   const rows: { label: string; value: string }[] = [];
@@ -261,6 +284,7 @@ export function viewSpec(spec: Spec, lang: Lang): SpecView {
   });
 
   const intro = fill(t.intro, values);
+  const step1 = fill(t.step1, { ...values, name: spec.name[lang] ?? spec.name.en });
   const faqs = [
     { question: fill(t.q1, values), answer: intro },
     { question: t.q2, answer: fill(t.a2, values) },
@@ -280,14 +304,14 @@ export function viewSpec(spec: Spec, lang: Lang): SpecView {
     name,
     size,
     background,
-    title: fill(t.title, values),
+    title: fill(t.title, { ...values, size: shortSize(spec, lang) }),
     // A restricted document's page must not promise a photo made at home.
-    description: isRestricted(spec) ? `${intro} ${t.a3Restricted}` : fill(t.description, values),
-    h1: fill(t.h1, values),
+    description: isRestricted(spec) ? intro : fill(t.description, values),
+    h1: fill(t.h1, { ...values, name }),
     intro,
     rows,
     tips: spec.tips[lang] ?? spec.tips.en ?? [],
-    steps: [fill(t.step1, values), t.step2, t.step3],
+    steps: [step1, t.step2, t.step3],
     faqs,
     sourceDate,
     related: related(spec, lang),
@@ -304,7 +328,7 @@ export function directory(lang: Lang) {
     items: specs
       .filter((spec) => spec.category === category)
       .sort((a, b) => rank(a) - rank(b))
-      .map((spec) => ({ name: spec.name[lang] ?? spec.name.en, href: specPath(spec, lang), size: sizeText(spec, lang) })),
+      .map((spec) => ({ name: nameOf(spec, lang), href: specPath(spec, lang), size: sizeText(spec, lang) })),
   }));
 }
 
@@ -318,7 +342,7 @@ export function popular(lang: Lang, count = 12) {
     .filter((spec) => !local.includes(spec) && spec.popularRankIntl != null)
     .sort((a, b) => (a.popularRankIntl ?? 999) - (b.popularRankIntl ?? 999));
   return [...local, ...rest].slice(0, count).map((spec) => ({
-    name: spec.name[lang] ?? spec.name.en,
+    name: nameOf(spec, lang),
     href: specPath(spec, lang),
     size: sizeText(spec, lang),
   }));
