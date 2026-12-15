@@ -1,12 +1,28 @@
 ---
 import { appName, appNameShort, appNameTagline } from '../data/brand';
 
-const nav = [
-  { href: '/#features', label: 'Features' },
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/support', label: 'Support' },
-  { href: '/privacy', label: 'Privacy' },
-];
+import { strings, type Lang } from '../data/i18n';
+import { appStoreLink, directoryPath, landingPath } from '../data/specs';
+
+interface Props {
+  /** Language of the page. Pages in other languages get a short menu in that language. */
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = strings[lang];
+const homeHref = landingPath(lang);
+const nav =
+  lang === 'en'
+    ? [
+        { href: '/#features', label: 'Features' },
+        { href: '/#how-it-works', label: 'How it works' },
+        { href: '/photo/', label: 'Photo sizes' },
+        { href: '/support/', label: 'Support' },
+        { href: '/privacy/', label: 'Privacy' },
+      ]
+    : [{ href: directoryPath(lang), label: t.photoSizes }];
+const cta = lang === 'en' ? { href: '/#download', label: 'Get the app' } : { href: appStoreLink(lang), label: 'App Store' };
 
 const path = Astro.url.pathname;
 ---
@@ -14,7 +30,7 @@ const path = Astro.url.pathname;
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${appName} home`}>
+    <a class="brand" href={homeHref} aria-label={`${appName} home`}>
       <span class="brand-mark" aria-hidden="true">
         <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="32" height="32" rx="8" fill="currentColor"></rect>
@@ -39,7 +55,7 @@ const path = Astro.url.pathname;
       }
     </nav>
 
-    <a class="header-cta" href="/#download">Get the app</a>
+    <a class="header-cta" href={cta.href}>{cta.label}</a>
 
     <details class="nav-mobile">
       <summary class="nav-toggle" aria-label="Open menu">
@@ -52,7 +68,7 @@ const path = Astro.url.pathname;
             <a href={item.href}>{item.label}</a>
           ))
         }
-        <a class="drawer-cta" href="/#download">Get the app</a>
+        <a class="drawer-cta" href={cta.href}>{cta.label}</a>
       </nav>
     </details>
   </div>

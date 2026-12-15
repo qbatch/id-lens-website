@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { appName, appNameShort, appStoreId } from '../data/brand';
 import { defaultDescription, ogImagePath } from '../data/seo';
+import { htmlLang, ogLocale, type Lang } from '../data/i18n';
 
 interface Props {
   title: string;
@@ -11,6 +12,10 @@ interface Props {
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Page language. Defaults to English. */
+  lang?: Lang;
+  /** The same page in other languages, as absolute URLs. */
+  alternates?: { hreflang: string; href: string }[];
 }
 
 const {
@@ -20,17 +25,19 @@ const {
   ogImage = ogImagePath,
   noindex = false,
   jsonLd,
+  lang = 'en',
+  alternates = [],
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://passportphotofit.lixul.com');
 const canonicalURL = new URL(Astro.url.pathname, site);
 const ogImageURL = new URL(ogImage, site);
 const fullTitle = titleIsFull ? title : title === appName ? title : `${title} · ${appNameShort}`;
-const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang[lang]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +48,7 @@ const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview
     <meta name="apple-mobile-web-app-title" content={appNameShort} />
     <meta name="apple-itunes-app" content={`app-id=${appStoreId}`} />
     <link rel="canonical" href={canonicalURL.href} />
+    {alternates.map((item) => <link rel="alternate" hreflang={item.hreflang} href={item.href} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +58,7 @@ const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview
       rel="stylesheet"
     />
     <meta property="og:site_name" content={appNameShort} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={ogLocale[lang]} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

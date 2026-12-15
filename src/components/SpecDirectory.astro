@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { appName } from '../data/brand';
+import { htmlLang, langNames, langs, strings, type Lang } from '../data/i18n';
+import { alternates, appStoreLink, appText, directory, directoryPath, landingPath, popular } from '../data/specs';
+
+interface Props {
+  lang: Lang;
+  /** `landing`: the language's home page. `directory`: every photo size, by category. */
+  mode: 'landing' | 'directory';
+}
+
+const { lang, mode } = Astro.props;
+const t = strings[lang];
+const site = Astro.site ?? new URL('https://passportphotofit.lixul.com');
+const pathFor = mode === 'landing' ? landingPath : directoryPath;
+const title = mode === 'landing' ? t.landingTitle : t.directoryTitle;
+const lead = mode === 'landing' ? t.landingLead : t.directoryIntro;
+const storeLink = appStoreLink(lang);
+const groups = mode === 'directory' ? directory(lang) : [];
+const featured = mode === 'landing' ? popular(lang) : [];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': mode === 'landing' ? 'WebPage' : 'CollectionPage',
+    name: title,
+    description: lead,
+    url: new URL(pathFor(lang), site).href,
+    inLanguage: htmlLang[lang],
+    isPartOf: { '@type': 'WebSite', name: appName, url: new URL('/', site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: appName,
+    applicationCategory: 'PhotographyApplication',
+    operatingSystem: 'iOS',
+    downloadUrl: storeLink,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: t.landingLead,
+  },
+];
+---
+
+<BaseLayout title={title} titleIsFull={mode === 'directory'} description={lead} lang={lang} alternates={alternates(pathFor, site)} jsonLd={jsonLd}>
+  <Header slot="header" lang={lang} />
+  <Footer slot="footer" lang={lang} />
+
+  <div class="container spec directory">
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+
+    {mode === 'landing' && (
+      <>
+        <ul class="features">
+          {t.features.map((feature) => <li>{feature}</li>)}
+        </ul>
+        <a class="store" href={storeLink}>{t.download}</a>
+        <p class="free">{t.freeLine}</p>
+
+        <h2>{appText(lang, 'popular_documents')}</h2>
+        <ul class="cards">
+          {featured.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="card-name">{item.name}</span>
+                <span class="card-size">{item.size}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="free"><a href={directoryPath(lang)}>{t.allSizes}</a></p>
+      </>
+    )}
+
+    {groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <ul class="cards">
+          {group.items.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="card-name">{item.name}</span>
+                <span class="card-size">{item.size}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    {mode === 'directory' && (
+      <>
+        <a class="store" href={storeLink}>{t.download}</a>
+        <p class="free">{t.freeLine}</p>
+      </>
+    )}
+
+    <nav class="languages" aria-label={t.language}>
+      <span>{t.language}:</span>
+      {langs.map((code) =>
+        code === lang ? (
+          <strong>{langNames[code]}</strong>
+        ) : (
+          <a href={pathFor(code)} lang={htmlLang[code]} hreflang={htmlLang[code]}>{langNames[code]}</a>
+        ),
+      )}
+    </nav>
+  </div>
+</BaseLayout>

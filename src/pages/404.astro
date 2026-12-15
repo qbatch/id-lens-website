@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { htmlLang, langNames, langs } from '../data/i18n';
+import { directoryPath } from '../data/specs';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
+  <Header slot="header" />
+  <Footer slot="footer" />
+
+  <div class="container spec">
+    <h1>Page not found</h1>
+    <p class="lead">This page does not exist. The photo sizes are here:</p>
+    <nav class="languages" aria-label="Photo sizes by language">
+      {langs.map((code) => <a href={directoryPath(code)} lang={htmlLang[code]} hreflang={htmlLang[code]}>{langNames[code]}</a>)}
+    </nav>
+  </div>
+</BaseLayout>

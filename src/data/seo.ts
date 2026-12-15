@@ -7,7 +7,8 @@ export const defaultDescription = `Create passport, visa, and ID photos on your 
 
 export const homeTitle = `${appName} | Passport & Visa Photo App`;
 
-export const ogImagePath = '/og.svg';
+/** PNG, because several networks and crawlers do not render SVG previews. Made from `public/og.svg`. */
+export const ogImagePath = '/og.png';
 
 export const organization = {
   name: appNameShort,

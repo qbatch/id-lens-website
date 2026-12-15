@@ -1,0 +1,12 @@
+---
+import SpecPage from '../../components/SpecPage.astro';
+import { slugOf, specs, type Spec } from '../../data/specs';
+
+export function getStaticPaths() {
+  return specs.map((spec) => ({ params: { slug: slugOf(spec) }, props: { spec } }));
+}
+
+const { spec } = Astro.props as { spec: Spec };
+---
+
+<SpecPage spec={spec} lang="en" />
