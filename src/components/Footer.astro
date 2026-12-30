@@ -19,6 +19,11 @@ const family = [
   { name: 'Litenly', url: 'https://litenly.lixul.com/' },
   { name: 'Witlet', url: 'https://witlet.lixul.com/' },
 ];
+/** PaperTidy guides that fit this site's visitors (they also need copies of the documents). English only. */
+const related = [
+  { name: 'Scan a passport to PDF', url: 'https://papertidy.lixul.com/guides/scan-passport/' },
+  { name: 'Scan an ID card', url: 'https://papertidy.lixul.com/guides/scan-id-card/' },
+];
 ---
 
 <footer class="site-footer">
@@ -77,6 +82,7 @@ const family = [
       <p class="footer-heading">More from Lixul</p>
       <ul>
         {family.map((app) => <li><a href={app.url}>{app.name}</a></li>)}
+        {english && related.map((guide) => <li><a href={guide.url}>{guide.name}</a></li>)}
       </ul>
     </nav>
   </div>
