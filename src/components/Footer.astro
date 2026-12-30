@@ -12,6 +12,13 @@ const { lang = 'en' } = Astro.props;
 const t = strings[lang];
 const english = lang === 'en';
 const year = new Date().getFullYear();
+/** Lixul's home page and the sister apps' sites: product names, so not translated. */
+const family = [
+  { name: 'Lixul', url: 'https://lixul.com/' },
+  { name: 'PaperTidy', url: 'https://papertidy.lixul.com/' },
+  { name: 'Litenly', url: 'https://litenly.lixul.com/' },
+  { name: 'Witlet', url: 'https://witlet.lixul.com/' },
+];
 ---
 
 <footer class="site-footer">
@@ -65,6 +72,13 @@ const year = new Date().getFullYear();
         <li><a href="/support/">Support</a></li>
       </ul>
     </nav>
+
+    <nav class="footer-col" aria-label="More apps from Lixul">
+      <p class="footer-heading">More from Lixul</p>
+      <ul>
+        {family.map((app) => <li><a href={app.url}>{app.name}</a></li>)}
+      </ul>
+    </nav>
   </div>
 
   <div class="container footer-bottom">
@@ -87,7 +101,7 @@ const year = new Date().getFullYear();
 
   @media (min-width: 640px) {
     .footer-grid {
-      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
       gap: 3rem;
     }
   }
